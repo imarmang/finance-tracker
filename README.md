@@ -18,15 +18,15 @@ much of each month's profit has not yet been moved into savings).
 - **Node.js** ^22.22.3 || ^24.15.0 || >=26.0.0
 - **npm** 10
 
-**Database** (`docker-compose.yml`)
+**Database**
 
-- **PostgreSQL** 17 (runs in Docker)
+- **PostgreSQL** (runs via [Postgres.app](https://postgresapp.com/))
 
 This app is a Spring Java Maven backend with an Angular frontend. For the latest deployment, go to the latest `release/*` branch.
 
 ## Prerequisites
 
-You need Java 21 (JDK), Node.js and Docker installed. Docker is only needed to run the PostgreSQL database. Maven and the Angular CLI are bundled per-project (Maven Wrapper for the backend, local `node_modules` for the frontend), so you don't need to install them globally.
+You need Java 21 (JDK), Node.js and Postgres.app installed. Maven and the Angular CLI are bundled per-project (Maven Wrapper for the backend, local `node_modules` for the frontend), so you don't need to install them globally.
 
 If you don't already have these installed, run the setup script for your OS from the `scripts/` folder:
 
@@ -46,11 +46,11 @@ This installs [SDKMAN](https://sdkman.io/) if it isn't already present and uses 
 
 This uses [winget](https://learn.microsoft.com/windows/package-manager/winget/) to install Eclipse Temurin JDK 21, Maven, and the latest LTS release of Node.js.
 
-**Docker:** install [Docker Desktop](https://www.docker.com/products/docker-desktop/) manually (the setup scripts don't install it) and make sure it is running before starting the database.
+**Postgres.app:** install it manually from [postgresapp.com](https://postgresapp.com/) (the setup scripts don't install it) and make sure it's running before starting the backend.
 
 ## Database Setup
 
-The PostgreSQL database runs in Docker. Its settings are read from a `.env` file in the project root.
+The PostgreSQL database runs locally via [Postgres.app](https://postgresapp.com/). Its settings are read from a `.env` file in the project root.
 
 1. Create your `.env` file from the example:
 
@@ -60,26 +60,19 @@ The PostgreSQL database runs in Docker. Its settings are read from a `.env` file
 
    On Windows (PowerShell): `Copy-Item .env.example .env`
 
-2. Open `.env` and set your own `POSTGRES_PASSWORD`. Do not commit this file; it is git-ignored.
+2. Open `.env` and set `POSTGRES_USER`/`POSTGRES_PASSWORD` to match a role in your Postgres.app instance. Do not commit this file; it is git-ignored.
 
-3. Start the database from the project root:
-
-   ```bash
-   docker compose up -d postgres
-   ```
+3. Start Postgres.app: open the app and click **Start** next to your server in the menu-bar dropdown (or use `pg_ctl start`, see the app's docs). It listens on `localhost:5432` by default.
 
 4. Check that it is healthy:
 
    ```bash
-   docker compose ps
-   docker exec -it finance-postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\l"'
+   /Applications/Postgres.app/Contents/Versions/18/bin/psql -h 127.0.0.1 -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\l"
    ```
 
-The database listens on `localhost:5432`. Stop it with `docker compose down`. Data is kept in the Docker volume `finance-pgdata`, so it survives restarts.
+Data lives in Postgres.app's own data directory (`~/Library/Application Support/Postgres/var-18` by default), so it survives app restarts and machine reboots.
 
-> **Warning:** `docker compose down -v` also deletes the `finance-pgdata` volume and all data in it. Only use it when you want a fresh, empty database.
-
-> **Port conflict:** if you already run PostgreSQL locally on port 5432, stop it or change the left-hand port in `docker-compose.yml` (for example `"5433:5432"`).
+> **Port conflict:** only one Postgres server can own port 5432 at a time. If you're running another local Postgres (including a Docker container), stop it before starting Postgres.app.
 
 ## Getting Started
 
@@ -92,6 +85,14 @@ set -a; source .env; set +a
 ```
 
 On Windows (PowerShell), set `POSTGRES_USER` and `POSTGRES_PASSWORD` yourself, for example with `$env:POSTGRES_USER = "..."`.
+
+**Running from an IDE instead of the terminal:** the IDE's run/debug configuration launches the JVM directly, so it never reads `.env` or your shell's environment. You must add `POSTGRES_USER` and `POSTGRES_PASSWORD` as VM options on that configuration yourself, matching the values in your `.env`:
+
+```
+-DPOSTGRES_USER=your_postgres_role -DPOSTGRES_PASSWORD=your_postgres_password
+```
+
+In IntelliJ: Run → Edit Configurations → select the Spring Boot configuration → paste the above into "VM options". Without this, the backend will fail to authenticate against Postgres when launched from the IDE's Run button.
 
 Run the application using the Maven Wrapper:
 

@@ -696,7 +696,7 @@ p {
 }
 .tx {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 150px) 70px 110px;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 150px) 130px 110px;
   gap: 4px 14px;
   align-items: center;
   padding: 11px 8px;
@@ -736,6 +736,9 @@ p {
   font: 400 12.5px var(--mono);
   color: var(--ink-3);
   text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tx .a {
   font: 500 14px var(--mono);
@@ -753,7 +756,7 @@ p {
 }
 .txhead {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 150px) 70px 110px;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 150px) 130px 110px;
   gap: 14px;
   padding: 6px 8px;
   color: var(--ink-3);
@@ -769,6 +772,12 @@ p {
   padding: 14px 8px 0;
   border-top: 1px solid var(--line-2);
   font-weight: 500;
+}
+.tx-foot.sub {
+  border-top: none;
+  padding-top: 6px;
+  font-weight: 400;
+  color: var(--ink-2);
 }
 .empty {
   text-align: center;

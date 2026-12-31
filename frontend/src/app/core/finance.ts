@@ -98,26 +98,34 @@ export interface TxView {
   sub: string;
   card: string;
   pts: string;
+  /** Raw points earned, for summing across a list. Zero for income rows and expenses with no multiplier. */
+  ptsValue: number;
   amount: number;
   isIncome: boolean;
   category: string;
   note: string;
 }
 
-export function transactionsOf(s: MonthSummary): TxView[] {
-  const expenses = s.expenses.map((e): TxView => ({
-    kind: 'expense',
-    id: e.id,
-    date: e.date,
-    title: e.vendor,
-    sub: e.category,
-    card: e.card,
-    pts: e.mult ? `${Math.round(e.amount * e.mult).toLocaleString()} pts` : '–',
-    amount: e.amount,
-    isIncome: false,
-    category: e.category,
-    note: e.note,
-  }));
+export function transactionsOf(s: MonthSummary, cpp: number): TxView[] {
+  const expenses = s.expenses.map((e): TxView => {
+    const pts = e.amount * e.mult;
+    return {
+      kind: 'expense',
+      id: e.id,
+      date: e.date,
+      title: e.vendor,
+      sub: e.category,
+      card: e.card,
+      pts: e.mult
+        ? `${Math.round(pts).toLocaleString()} pts (${money((pts * cpp) / 100)})`
+        : '–',
+      ptsValue: e.mult ? Math.round(pts) : 0,
+      amount: e.amount,
+      isIncome: false,
+      category: e.category,
+      note: e.note,
+    };
+  });
   const income = s.income.map((i): TxView => ({
     kind: 'income',
     id: i.id,
@@ -126,6 +134,7 @@ export function transactionsOf(s: MonthSummary): TxView[] {
     sub: i.note || 'Income',
     card: i.source === 'Paycheck' ? 'Net of taxes' : '',
     pts: '',
+    ptsValue: 0,
     amount: netOf(i),
     isIncome: true,
     category: '',

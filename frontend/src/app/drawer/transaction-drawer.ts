@@ -132,6 +132,8 @@ export class TransactionDrawer {
 
   /** The signed amount of the deposit/withdrawal being edited, so balance checks can exclude it. Zero for a new entry. */
   private editingAmount = 0;
+  /** The account the entry being edited currently belongs to. Null for a new entry. */
+  private editingAccountId: number | null = null;
 
   private readonly expenseValue = toSignal(this.expenseForm.valueChanges, {
     initialValue: this.expenseForm.getRawValue(),
@@ -184,15 +186,21 @@ export class TransactionDrawer {
     money((Number(this.incomeValue().gross) || 0) - this.taxes()),
   );
 
-  /** True when a withdrawal would take the selected account below a zero balance. */
+  /**
+   * True when a withdrawal would take the selected account below a zero balance. Mirrors the
+   * backend's check exactly: if the entry being edited already belongs to the selected account,
+   * its current (signed) amount is backed out of that account's balance first, whether it was
+   * itself a deposit or a withdrawal, before checking whether the new amount still fits.
+   */
   protected readonly withdrawalExceedsBalance = computed(() => {
     const v = this.savingsValue();
     if (v.direction !== 'withdraw' || v.accountId === null) return false;
     const amount = Number(v.amount) || 0;
     const account = this.store.savingsAccounts().find((a) => a.id === v.accountId);
     if (!account) return false;
-    const alreadyWithdrawn = this.editingAmount < 0 ? -this.editingAmount : 0;
-    return amount > account.balance + alreadyWithdrawn;
+    const balanceBeforeThisOne =
+      v.accountId === this.editingAccountId ? account.balance - this.editingAmount : account.balance;
+    return amount > balanceBeforeThisOne;
   });
 
   constructor() {
@@ -336,6 +344,7 @@ export class TransactionDrawer {
       const d =
         drawer.id !== null ? this.store.savingsDeposits().find((x) => x.id === drawer.id) : undefined;
       this.editingAmount = d?.amount ?? 0;
+      this.editingAccountId = d?.accountId ?? null;
       this.savingsForm.reset({
         accountId: d?.accountId ?? drawer.accountId ?? this.store.savingsAccounts()[0]?.id ?? null,
         direction: d ? (d.amount < 0 ? 'withdraw' : 'deposit') : drawer.direction ?? 'deposit',

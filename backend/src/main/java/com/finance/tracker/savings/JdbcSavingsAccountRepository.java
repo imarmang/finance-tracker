@@ -75,6 +75,14 @@ public class JdbcSavingsAccountRepository implements SavingsAccountRepository {
                 .update() > 0;
     }
 
+    @Override
+    public void lock(Long accountId) {
+        jdbc.sql("select id from savings_accounts where id = :id for update")
+                .param("id", accountId)
+                .query(Long.class)
+                .optional();
+    }
+
     private JdbcClient.StatementSpec bind(String sql, SavingsAccount account) {
         return jdbc.sql(sql)
                 .param("name", account.name())

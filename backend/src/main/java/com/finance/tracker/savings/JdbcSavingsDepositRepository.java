@@ -1,5 +1,6 @@
 package com.finance.tracker.savings;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -87,6 +88,20 @@ public class JdbcSavingsDepositRepository implements SavingsDepositRepository {
         return jdbc.sql("select exists (select 1 from savings_deposits where account_id = :accountId)")
                 .param("accountId", accountId)
                 .query(Boolean.class)
+                .single();
+    }
+
+    @Override
+    public BigDecimal sumThroughDate(Long accountId, LocalDate date, Long excludeId) {
+        return jdbc.sql("""
+                select coalesce(sum(amount), 0) from savings_deposits
+                where account_id = :accountId and deposit_date <= :date
+                  and (:excludeId is null or id <> :excludeId)
+                """)
+                .param("accountId", accountId)
+                .param("date", date)
+                .param("excludeId", excludeId, Types.BIGINT)
+                .query(BigDecimal.class)
                 .single();
     }
 

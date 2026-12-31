@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FinanceStore } from '../../core/finance.store';
 import { sum, transactionsOf } from '../../core/finance';
-import { eventValue, money, monthLabel } from '../../core/format';
+import { eventValue, money, monthLabel, points } from '../../core/format';
 import { TypeFilter } from '../../core/model';
 import { TxRow } from '../../shared/tx-row';
 
@@ -23,7 +23,7 @@ export class Transactions {
   protected readonly list = computed(() => {
     const f = this.store.filters();
     const q = f.q.trim().toLowerCase();
-    return transactionsOf(this.store.summary()).filter((t) => {
+    return transactionsOf(this.store.summary(), this.store.cpp()).filter((t) => {
       if (f.type !== 'all' && t.kind !== f.type) return false;
       if (f.cat && (t.kind !== 'expense' || t.category !== f.cat)) return false;
       if (f.card && (t.kind !== 'expense' || t.card !== f.card)) return false;
@@ -42,7 +42,11 @@ export class Transactions {
     return parts.join('   ');
   });
 
+  /** Total points earned across every expense currently shown in the list. */
+  protected readonly totalPoints = computed(() => sum(this.list().map((t) => t.ptsValue)));
+
   protected readonly money = money;
+  protected readonly points = points;
   protected readonly monthLabel = monthLabel;
 
   protected textOf(event: Event): string {

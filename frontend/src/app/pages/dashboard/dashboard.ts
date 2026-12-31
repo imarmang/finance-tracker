@@ -55,7 +55,9 @@ export class Dashboard {
     );
   });
 
-  protected readonly recent = computed(() => transactionsOf(this.store.summary()).slice(0, 6));
+  protected readonly recent = computed(() =>
+    transactionsOf(this.store.summary(), this.store.cpp()).slice(0, 6),
+  );
 
   protected readonly money = money;
   protected readonly money0 = money0;

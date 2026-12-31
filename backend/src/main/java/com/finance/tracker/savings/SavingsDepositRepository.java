@@ -1,5 +1,7 @@
 package com.finance.tracker.savings;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
@@ -26,4 +28,11 @@ public interface SavingsDepositRepository {
 
     /** @return true if at least one deposit was made into this account */
     boolean existsByAccount(Long accountId);
+
+    /**
+     * Sum of every deposit/withdrawal amount for this account dated on or before {@code date},
+     * added to an account's opening balance this gives the balance as of that date. Pass
+     * {@code excludeId} to leave out the deposit currently being edited; null to include everything.
+     */
+    BigDecimal sumThroughDate(Long accountId, LocalDate date, Long excludeId);
 }

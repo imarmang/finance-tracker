@@ -114,7 +114,7 @@
           <tr class="tot">
             <td>Total</td>
             <td>{{ money(totalBudget()) }}</td>
-            <td>{{ money(s.spent) }}</td>
+            <td>{{ money(totalSpent()) }}</td>
             <td [class.neg-t]="totalLeft() < 0">{{ money(totalLeft()) }}</td>
           </tr>
         </tbody>
