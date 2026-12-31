@@ -37,3 +37,5 @@ build/
 backend/logs/
 
 .mcp.json
+
+backend/src/main/resources/db/migration/V11__drop_unused_category_group.sql

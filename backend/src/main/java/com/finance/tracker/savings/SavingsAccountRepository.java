@@ -19,4 +19,11 @@ public interface SavingsAccountRepository {
 
     /** @return true if an account was removed, false if the id was unknown */
     boolean deleteById(Long id);
+
+    /**
+     * Takes a row lock on this account for the rest of the current transaction, so a concurrent
+     * deposit or withdrawal against the same account waits instead of racing a balance check.
+     * Does nothing if the account does not exist; the caller is expected to have already checked.
+     */
+    void lock(Long accountId);
 }

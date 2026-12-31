@@ -49,8 +49,20 @@ export class Budget {
     return this.store.budgetTotal();
   }
 
+  /**
+   * Spending counted toward the total, restricted to categories that actually have a budget set.
+   * Spending in a category with no limit never had a budget to go over, so it must not make the
+   * total look over budget either.
+   */
+  protected totalSpent(): number {
+    const bud = this.store.budgetForMonth();
+    return [...this.fixed, ...this.variable]
+      .filter((c) => (bud[c.name] || 0) > 0)
+      .reduce((total, c) => total + this.actual(c.name), 0);
+  }
+
   protected totalLeft(): number {
-    return this.store.budgetTotal() - this.store.summary().spent;
+    return this.totalBudget() - this.totalSpent();
   }
 
   protected numberOf(event: Event): number {

@@ -50,6 +50,12 @@
       <span>{{ list().length }} transactions</span>
       <span class="mono">{{ footer() }}</span>
     </div>
+    @if (totalPoints() > 0) {
+      <div class="tx-foot sub">
+        <span>Points earned</span>
+        <span class="mono">{{ points(totalPoints()) }} pts</span>
+      </div>
+    }
   } @else {
     <div class="empty">
       <h3>{{ s.any ? 'No matches' : 'No transactions in ' + monthLabel(s.key) }}</h3>

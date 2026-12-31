@@ -27,6 +27,28 @@ import { SavingsDepositApi } from './savings-deposit.api';
 import { SavingsSummaryApi, SavingsSummaryDto } from './savings-summary.api';
 import { ToastService } from './feedback.service';
 
+const CPP_STORAGE_KEY = 'finance-tracker.cpp';
+
+/** Reads the saved points value from this browser, or 1 (one cent per point) if none was saved. */
+function loadCpp(): number {
+  try {
+    const raw = localStorage.getItem(CPP_STORAGE_KEY);
+    const value = raw === null ? NaN : Number(raw);
+    return Number.isFinite(value) && value >= 0 ? value : 1;
+  } catch {
+    return 1;
+  }
+}
+
+/** Persists the points value to this browser so it survives a reload. Fails silently if storage is unavailable. */
+function saveCpp(value: number): void {
+  try {
+    localStorage.setItem(CPP_STORAGE_KEY, String(value));
+  } catch {
+    // Private browsing or blocked storage: the value just won't survive a reload.
+  }
+}
+
 /**
  * Holds every piece of app state. Expenses, income and payment methods are loaded from and saved to
  * the backend, including each month's budget and expected take-home pay.
@@ -57,7 +79,7 @@ export class FinanceStore {
   readonly savingsAccountsLoaded = signal(false);
   readonly savingsDeposits = signal<SavingsDeposit[]>([]);
   readonly savingsSummary = signal<SavingsSummaryDto | null>(null);
-  readonly cpp = signal(1);
+  readonly cpp = signal(loadCpp());
   readonly month = signal(TODAY_MONTH);
   readonly filters = signal<Filters>({ q: '', type: 'all', cat: '', card: '' });
   readonly drawer = signal<DrawerState | null>(null);
@@ -245,6 +267,7 @@ export class FinanceStore {
 
   setCpp(value: number): void {
     this.cpp.set(value);
+    saveCpp(value);
   }
 
   /** Fetches every payment method from the backend. Shows a toast if the request fails. */

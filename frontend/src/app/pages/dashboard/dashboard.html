@@ -81,8 +81,8 @@
           <div>
             <h2>Saved this month</h2>
             <p class="sub">
-              Profit {{ money(ss.profit) }} · Saved {{ money(ss.totalSaved) }} · Not yet moved to
-              savings {{ money(ss.notYetSaved) }}
+              Profit {{ money(ss.profit) }} · Moved {{ money(ss.totalSaved) }} to the savings
+              accounts
             </p>
           </div>
           <button class="link" type="button" (click)="go('savings')">Manage savings</button>
